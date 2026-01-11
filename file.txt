@@ -1,0 +1,59 @@
+# System Architecture Overview
+
+## High-Level Components
+- **Frontend**: Next.js application handling user interactions, image uploads, text editing via Fabric.js, and export functionality.
+- **Backend**: NestJS API server managing authentication, file uploads, OCR processing, AI rewrites, credit tracking, and exports.
+- **Database**: PostgreSQL database for user data, credits, and file metadata.
+- **OCR Service**: Open-source OCR pipeline using Tesseract or PaddleOCR for text extraction from images and PDFs.
+- **AI Service**: Integration with Google AI Studio (Gemini free tier) for text rewrites in English, Hindi, and Hinglish.
+- **Storage**: Cloudflare R2 for file storage with auto-expiry.
+- **Authentication**: Email and mobile OTP using free SMTP and mock SMS.
+
+## Data Flow
+1. User uploads image/PDF to Frontend.
+2. Frontend sends file to Backend API.
+3. Backend stores file in Cloudflare R2, extracts text via OCR.
+4. Frontend displays editable text layers using Fabric.js.
+5. User edits text, initiates rewrite via AI.
+6. Backend calls AI service for rewrites.
+7. Frontend exports edited image/PDF via Backend.
+
+## Folder Structure
+```
+photext-site/
+├── frontend/          # Next.js app
+│   ├── app/          # App Router pages
+│   ├── components/   # UI components
+│   ├── lib/          # Utilities
+│   ├── public/       # Static assets
+│   └── package.json
+├── backend/          # NestJS app
+│   ├── src/
+│   │   ├── auth/     # Authentication module
+│   │   ├── files/    # File upload and storage
+│   │   ├── ocr/      # OCR processing
+│   │   ├── ai/       # AI rewrite logic
+│   │   ├── export/   # Export functionality
+│   │   └── credits/  # Credit system
+│   ├── prisma/       # Database schema
+│   └── package.json
+├── ocr-service/      # OCR pipeline (separate repo or module)
+└── deployment/       # Docker configs for free tier
+```
+
+## API Contracts
+- POST /api/auth/login: Authenticate user
+- POST /api/files/upload: Upload file, return file ID
+- GET /api/files/:id/ocr: Get OCR data with bounding boxes
+- POST /api/ai/rewrite: Rewrite text, deduct credits
+- POST /api/export/image: Export edited image
+- POST /api/export/pdf: Export edited PDF
+- GET /api/credits/balance: Get user credit balance
+
+## Key Technologies
+- Frontend: Next.js, TypeScript, Tailwind CSS, Fabric.js, pdf.js
+- Backend: NestJS, TypeScript, Prisma, PostgreSQL
+- OCR: Tesseract.js or PaddleOCR
+- AI: GoogleGenerativeAI SDK
+- Storage: AWS SDK for Cloudflare R2
+- Deployment: Docker, Vercel/Netlify (free tier), Railway/Render (free tier)
